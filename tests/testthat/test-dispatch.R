@@ -39,7 +39,8 @@ test_that("dispatch uses the supplied Rscript", {
 
 test_that("dispatch stops a job at its elapsed timeout", {
   project <- withr::local_tempdir()
-  rscript <- file.path(R.home("bin"), paste0("Rscript", .Platform$exe.ext))
+  executable_name <- if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript"
+  rscript <- file.path(R.home("bin"), executable_name)
   for (executable in list(NULL, rscript)) {
     job <- dispatch(project, quote(Sys.sleep(15)), "baseline", "test",
                     rscript_path = executable, timeout_sec = 0.5)
