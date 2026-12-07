@@ -23,10 +23,10 @@ jobs:
         with:
           extra-packages: |
             any::roxygen2
-            any::pkgload (>= 1.5.3)
+            any::pkgload
 
       - name: Regenerate documentation
-        run: Rscript -e 'roxygen2::roxygenise()'
+        run: Rscript -e 'stopifnot(utils::packageVersion("pkgload") >= "1.5.3"); roxygen2::roxygenise()'
 
       - name: Fail if man/ or NAMESPACE drifted from source
         run: |
