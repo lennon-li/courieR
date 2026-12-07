@@ -1,12 +1,12 @@
 # Migrate packages between two R installations in one call
 
 Convenience wrapper around
-[`find_routes()`](https://lennon-li.github.io/courieR/reference/find_routes.md)
-and [`ship()`](https://lennon-li.github.io/courieR/reference/ship.md).
-Matches installations by version string (e.g. `"4.5.2"`) or full Rscript
-path, then runs the migration. Use
-[`ship()`](https://lennon-li.github.io/courieR/reference/ship.md)
-directly if you need fine-grained control.
+[`find_routes()`](https://courier.biostats.ai/reference/find_routes.md)
+and [`ship()`](https://courier.biostats.ai/reference/ship.md). Matches
+installations by version string (e.g. `"4.5.2"`) or full Rscript path,
+then runs the migration. Use
+[`ship()`](https://courier.biostats.ai/reference/ship.md) directly if
+you need fine-grained control.
 
 ## Usage
 
@@ -39,21 +39,21 @@ migrate(from, to, dry_run = FALSE, upgrade = TRUE, mode = "online", ...)
 - mode:
 
   Transfer mode passed to
-  [`ship()`](https://lennon-li.github.io/courieR/reference/ship.md):
-  `"online"` (default - reinstall via pak), `"offline"` (file-copy only,
-  skip packages without a valid source path), or `"preserve"` (copy for
-  exact version, fall back to a pinned pak spec on failure).
+  [`ship()`](https://courier.biostats.ai/reference/ship.md): `"online"`
+  (default - reinstall via pak), `"offline"` (file-copy only, skip
+  packages without a valid source path), or `"preserve"` (copy for exact
+  version, fall back to a pinned pak spec on failure).
 
 - ...:
 
   Additional arguments passed to
-  [`ship()`](https://lennon-li.github.io/courieR/reference/ship.md).
+  [`ship()`](https://courier.biostats.ai/reference/ship.md).
 
 ## Value
 
 The same named list returned by
-[`ship()`](https://lennon-li.github.io/courieR/reference/ship.md):
-`plan`, `results`, `comparison`, `dry_run`, `elapsed_sec`.
+[`ship()`](https://courier.biostats.ai/reference/ship.md): `plan`,
+`results`, `comparison`, `dry_run`, `elapsed_sec`.
 
 ## Examples
 

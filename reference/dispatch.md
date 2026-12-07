@@ -23,7 +23,7 @@ dispatch(
 
 - expr:
 
-  Expression to run (as a quoted expression or function)
+  R code as text, a quoted expression, or a zero-argument function.
 
 - phase:
 
@@ -35,11 +35,13 @@ dispatch(
 
 - rscript_path:
 
-  Optional path to Rscript
+  Optional path to the Rscript executable. By default the job uses the
+  running R installation. A supplied executable runs with `--vanilla`
+  and its own library paths.
 
 - timeout_sec:
 
-  Timeout in seconds
+  Maximum elapsed seconds for the job. Use `Inf` to disable the timeout.
 
 ## Value
 
@@ -51,8 +53,8 @@ A list with process info
 # \donttest{
   tmp <- tempdir()
   job <- dispatch(tmp, "message('hello')", "baseline", "document")
-  Sys.sleep(1)
-  job$process$is_alive()
-#> [1] FALSE
+  job$process$wait()
+  job$process$get_result()
+#> NULL
 # }
 ```

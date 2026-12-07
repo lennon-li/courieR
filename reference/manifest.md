@@ -21,7 +21,7 @@ manifest(
 
   Full path to an `Rscript` executable. Defaults to the current R
   session. Use
-  [`find_routes()`](https://lennon-li.github.io/courieR/reference/find_routes.md)
+  [`find_routes()`](https://courier.biostats.ai/reference/find_routes.md)
   to get paths for other installations.
 
 - lib_path:
@@ -55,9 +55,9 @@ included in the output.
   head(pkgs)
 #>    package version priority repository remotetype remoteusername remoterepo
 #>     <char>  <char>   <lgcl>     <lgcl>     <lgcl>         <lgcl>     <lgcl>
-#> 1:     pak  0.11.1       NA         NA         NA             NA         NA
+#> 1:     pak  0.11.2       NA         NA         NA             NA         NA
 #>                            libpath  source
 #>                             <char>  <char>
-#> 1: /opt/R/4.6.1/lib/R/site-library unknown
+#> 1: /opt/R/4.6.2/lib/R/site-library unknown
 # }
 ```

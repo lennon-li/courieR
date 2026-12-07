@@ -27,7 +27,7 @@ automatically.
 
 ## Step 1 — Discover Your R Installations
 
-[`find_routes()`](https://lennon-li.github.io/courieR/reference/find_routes.md)
+[`find_routes()`](https://courier.biostats.ai/reference/find_routes.md)
 scans the system and returns a data frame of every R version it can
 find:
 
@@ -71,9 +71,9 @@ The four core functions form a pipeline:
 
 ### Step 2 — Scan a library with `manifest()`
 
-[`manifest()`](https://lennon-li.github.io/courieR/reference/manifest.md)
-runs a subprocess under a given Rscript and returns every installed
-package with its version and source:
+[`manifest()`](https://courier.biostats.ai/reference/manifest.md) runs a
+subprocess under a given Rscript and returns every installed package
+with its version and source:
 
 ``` r
 
@@ -90,8 +90,8 @@ head(src_pkgs[, c("package", "version", "source")])
 ```
 
 Calling
-[`manifest()`](https://lennon-li.github.io/courieR/reference/manifest.md)
-with no arguments scans the library of the current R session:
+[`manifest()`](https://courier.biostats.ai/reference/manifest.md) with
+no arguments scans the library of the current R session:
 
 ``` r
 
@@ -105,7 +105,7 @@ data contains only user-installed packages.
 
 ### Step 3 — Compare two libraries with `inventory()`
 
-[`inventory()`](https://lennon-li.github.io/courieR/reference/inventory.md)
+[`inventory()`](https://courier.biostats.ai/reference/inventory.md)
 takes two manifests and returns a classified diff:
 
 ``` r
@@ -152,9 +152,8 @@ comp$outdated[, c("package", "version.x", "version.y", "source")]
 
 ### Step 4 — Migrate with `ship()`
 
-[`ship()`](https://lennon-li.github.io/courieR/reference/ship.md) takes
-a source and target Rscript path, computes the plan internally, and runs
-it:
+[`ship()`](https://courier.biostats.ai/reference/ship.md) takes a source
+and target Rscript path, computes the plan internally, and runs it:
 
 ``` r
 
@@ -185,11 +184,10 @@ print(result$plan)
 
 #### Include version upgrades
 
-By default,
-[`ship()`](https://lennon-li.github.io/courieR/reference/ship.md) only
-installs missing packages. Pass `upgrade = TRUE` to also update packages
-that are present but at an older version (mirrors what the Bulk Dispatch
-tab does):
+By default, [`ship()`](https://courier.biostats.ai/reference/ship.md)
+only installs missing packages. Pass `upgrade = TRUE` to also update
+packages that are present but at an older version (mirrors what the Bulk
+Dispatch tab does):
 
 ``` r
 
@@ -222,11 +220,10 @@ result$results[result$results$status == "error", ]
 
 #### Migrate GitHub and Bioconductor packages
 
-[`ship()`](https://lennon-li.github.io/courieR/reference/ship.md)
-detects source-specific packages automatically. CRAN packages are
-reinstalled from CRAN; GitHub packages become `"owner/repo"` pak specs;
-Bioconductor packages use `"bioc::pkg"` specs. No extra configuration
-needed.
+[`ship()`](https://courier.biostats.ai/reference/ship.md) detects
+source-specific packages automatically. CRAN packages are reinstalled
+from CRAN; GitHub packages become `"owner/repo"` pak specs; Bioconductor
+packages use `"bioc::pkg"` specs. No extra configuration needed.
 
 ``` r
 
@@ -242,9 +239,9 @@ result$plan[, c("package", "source", "pak_spec")]
 
 ## Transfer modes
 
-[`ship()`](https://lennon-li.github.io/courieR/reference/ship.md) (and
-the dashboard’s **Transfer mode** selector) offers three
-mutually-exclusive ways to move packages. Pass one via `mode =`:
+[`ship()`](https://courier.biostats.ai/reference/ship.md) (and the
+dashboard’s **Transfer mode** selector) offers three mutually-exclusive
+ways to move packages. Pass one via `mode =`:
 
 | Mode | What it does | When to use |
 |----|----|----|
@@ -282,9 +279,9 @@ ship(source_path = old_r, target_path = new_r, mode = "offline")
 ### One-way migration (old R → new R)
 
 The shortest path uses
-[`migrate()`](https://lennon-li.github.io/courieR/reference/migrate.md),
-which looks up installations by version string so you don’t need to
-handle paths yourself:
+[`migrate()`](https://courier.biostats.ai/reference/migrate.md), which
+looks up installations by version string so you don’t need to handle
+paths yourself:
 
 ``` r
 
@@ -300,8 +297,7 @@ table(result$results$status)
 
 For more control — filtering by package, custom paths, or progress
 callbacks — use
-[`ship()`](https://lennon-li.github.io/courieR/reference/ship.md)
-directly:
+[`ship()`](https://courier.biostats.ai/reference/ship.md) directly:
 
 ``` r
 
@@ -314,9 +310,9 @@ result <- ship(source_path = old_r, target_path = new_r, upgrade = TRUE)
 
 ### Mirror two same-version installs
 
-[`ship()`](https://lennon-li.github.io/courieR/reference/ship.md) always
-moves packages one way, from `source_path` into `target_path`. To bring
-two same-version installations into line with each other, run it twice,
+[`ship()`](https://courier.biostats.ai/reference/ship.md) always moves
+packages one way, from `source_path` into `target_path`. To bring two
+same-version installations into line with each other, run it twice,
 swapping the roles:
 
 ``` r
@@ -365,8 +361,8 @@ pak::pkg_install(saved$package)
 
 ## Dashboard
 
-[`hub()`](https://lennon-li.github.io/courieR/reference/open_hub.md)
-launches a Shiny dashboard that wraps the same pipeline:
+[`hub()`](https://courier.biostats.ai/reference/open_hub.md) launches a
+Shiny dashboard that wraps the same pipeline:
 
 ``` r
 
@@ -434,22 +430,21 @@ Repo column highlights packages with an unknown source in red.
 5.  The log pane and hero panel track progress in real time.
 
 The **Browse** and **Manifest** panels under the **Tools** tab expose
-[`manifest()`](https://lennon-li.github.io/courieR/reference/manifest.md)
-output and let you inspect any detected R installation’s full package
-list.
+[`manifest()`](https://courier.biostats.ai/reference/manifest.md) output
+and let you inspect any detected R installation’s full package list.
 
 ------------------------------------------------------------------------
 
 ## Tips
 
-- [`hub()`](https://lennon-li.github.io/courieR/reference/open_hub.md)
-  is a short alias for
-  [`hub()`](https://lennon-li.github.io/courieR/reference/open_hub.md) —
-  both launch the dashboard
+- [`hub()`](https://courier.biostats.ai/reference/open_hub.md) is a
+  short alias for
+  [`hub()`](https://courier.biostats.ai/reference/open_hub.md) — both
+  launch the dashboard
 - courieR skips base and recommended packages automatically — only
   user-installed packages are compared and migrated
-- [`ship()`](https://lennon-li.github.io/courieR/reference/ship.md) uses
-  `pak` under the hood, which resolves dependencies automatically
+- [`ship()`](https://courier.biostats.ai/reference/ship.md) uses `pak`
+  under the hood, which resolves dependencies automatically
 - Use `mode = "offline"` when you have no internet access — courieR
   copies package directories directly. Packages without a local source
   path are reported as skipped
@@ -465,6 +460,6 @@ list.
 - Use `dry_run = TRUE` before any large migration to review the plan
   without installing anything
 - On Linux without rig,
-  [`find_routes()`](https://lennon-li.github.io/courieR/reference/find_routes.md)
+  [`find_routes()`](https://courier.biostats.ai/reference/find_routes.md)
   may only detect the R on `$PATH`; pass additional paths via
   `search_paths` if needed

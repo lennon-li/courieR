@@ -11,7 +11,7 @@ into a target R version using 'pak'. Includes a Shiny dashboard
 
 Useful links:
 
-- <https://lennon-li.github.io/courieR/>
+- <https://courier.biostats.ai/>
 
 - <https://github.com/lennon-li/courieR>
 

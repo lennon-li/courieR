@@ -26,7 +26,7 @@ ship(
 
   Full path to the `Rscript` executable of the source installation (the
   one you are copying packages *from*). Use
-  [`find_routes()`](https://lennon-li.github.io/courieR/reference/find_routes.md)
+  [`find_routes()`](https://courier.biostats.ai/reference/find_routes.md)
   to discover available paths.
 
 - target_path:
@@ -74,10 +74,9 @@ ship(
 - source_pkgs, target_pkgs:
 
   Optional pre-scanned manifests (as returned by
-  [`manifest()`](https://lennon-li.github.io/courieR/reference/manifest.md))
-  for the source and target installations. When supplied, the
-  corresponding
-  [`manifest()`](https://lennon-li.github.io/courieR/reference/manifest.md)
+  [`manifest()`](https://courier.biostats.ai/reference/manifest.md)) for
+  the source and target installations. When supplied, the corresponding
+  [`manifest()`](https://courier.biostats.ai/reference/manifest.md)
   subprocess scan is skipped, avoiding redundant library scans when the
   caller has already scanned both installations.
 
@@ -104,7 +103,7 @@ A named list with the following elements:
 - `comparison`:
 
   The raw
-  [`inventory()`](https://lennon-li.github.io/courieR/reference/inventory.md)
+  [`inventory()`](https://courier.biostats.ai/reference/inventory.md)
   comparison table.
 
 - `dry_run`:

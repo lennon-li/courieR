@@ -1,5 +1,43 @@
 # Changelog
 
+## courieR (development version)
+
+- [`dispatch()`](https://courier.biostats.ai/reference/dispatch.md) now
+  runs the requested Rscript and stops jobs that reach their elapsed
+  timeout. Background jobs retain their existing process handle and log
+  files.
+
+- Dashboard issue reports reuse the session’s discovery results. The
+  Tools pane and error reports distinguish a failed discovery from an
+  empty one.
+
+- Added an optional Sonatype Guide vulnerability lookup to
+  `take_inventory(scan_risk = TRUE)`. It sends confirmed public CRAN
+  coordinates and reports the highest valid CVSS score and lookup
+  outcome.
+
+- Added a Project dependencies panel to Tools when the dashboard opens
+  with `open_hub(project_path)` or `hub(project_path)`.
+
+## courieR 0.3.2
+
+- Fixed
+  [`manifest()`](https://courier.biostats.ai/reference/manifest.md)
+  failing on large library listings when its subprocess output exceeded
+  the regex engine’s match limit. The parser now reads JSON and CSV
+  between literal marker lines.
+- Fixed target-library detection when startup output precedes the
+  library path. R probes now handle case-insensitive library environment
+  variables on Windows. Version matching accepts partial major/minor
+  strings.
+- Fixed Custom Dispatch shipping the wrong package after filtering or
+  sorting. Fixed the Shiny error-report dialog and ensured shipping
+  errors clear progress and invalidate cached library scans.
+- Improved validation and diagnostics for migration, inventory, shipment
+  inspection, log parsing, and depot operations.
+- Updated the package documentation URL, refreshed the package help
+  page, and added a CI check for generated documentation.
+
 ## courieR 0.3.1
 
 CRAN release: 2026-06-14
@@ -20,7 +58,7 @@ CRAN release: 2026-06-14
   (`COURIER_E2E=true`).
 - R installation detection no longer drops installs intermittently on
   slow machines.
-  [`find_routes()`](https://lennon-li.github.io/courieR/reference/find_routes.md)
+  [`find_routes()`](https://courier.biostats.ai/reference/find_routes.md)
   probed each candidate with a hard 3 s timeout and silently discarded
   any that exceeded it, so a cold R start (antivirus, OneDrive-synced
   installs) made versions flicker in and out between runs. The default
@@ -29,15 +67,15 @@ CRAN release: 2026-06-14
   reported with a warning instead of vanishing; the `rig list` timeout
   was also raised from 5 s to 15 s.
 - Fixed shipped packages never showing up as installed:
-  [`find_target_lib()`](https://lennon-li.github.io/courieR/reference/find_target_lib.md)
+  [`find_target_lib()`](https://courier.biostats.ai/reference/find_target_lib.md)
   and the pak install subprocess inherited the parent R session’s
   `R_LIBS_USER`, so
-  [`ship()`](https://lennon-li.github.io/courieR/reference/ship.md)
-  installed into the *parent’s* library while Compare scanned the real
-  target. All subprocesses that launch another R now share one
-  environment-stripping helper (`child_r_env()`), and the install
-  destination is guaranteed to be a library that
-  [`manifest()`](https://lennon-li.github.io/courieR/reference/manifest.md)
+  [`ship()`](https://courier.biostats.ai/reference/ship.md) installed
+  into the *parent’s* library while Compare scanned the real target. All
+  subprocesses that launch another R now share one environment-stripping
+  helper (`child_r_env()`), and the install destination is guaranteed to
+  be a library that
+  [`manifest()`](https://courier.biostats.ai/reference/manifest.md)
   scans.
 - Library scans that time out are no longer cached as “empty library”
   for the rest of the session; timeouts are reported loudly in the log
@@ -78,7 +116,7 @@ CRAN release: 2026-06-14
 - **Custom Dispatch** comparison table gains a **Repo** column showing
   where the package comes from (CRAN, Bioconductor, GitHub, etc.).
   Packages with an unknown source are shown in red in both tables.
-- [`report_issue()`](https://lennon-li.github.io/courieR/reference/report_issue.md)
+- [`report_issue()`](https://courier.biostats.ai/reference/report_issue.md)
   — new exported function. Call it from the console after any error to
   open a pre-filled GitHub issue form in your browser with your R
   version, platform, courieR version, and the error message already
@@ -97,9 +135,9 @@ CRAN release: 2026-06-14
 - After a Custom Dispatch shipment the comparison tables refresh
   automatically and the depot log says so; the refresh is logged when it
   completes.
-- [`library(courieR)`](https://lennon-li.github.io/courieR/) startup
-  message now includes a link to the user guide vignette
-  ([`vignette("get-started", package = "courieR")`](https://lennon-li.github.io/courieR/articles/get-started.md)).
+- [`library(courieR)`](https://courier.biostats.ai/) startup message now
+  includes a link to the user guide vignette
+  ([`vignette("get-started", package = "courieR")`](https://courier.biostats.ai/articles/get-started.md)).
 
 ## courieR 0.3.0
 
@@ -122,22 +160,22 @@ CRAN release: 2026-06-14
 
 - Shipping no longer upgrades the entire dependency tree of each
   selected package: the dashboard now calls
-  [`ship()`](https://lennon-li.github.io/courieR/reference/ship.md) with
+  [`ship()`](https://courier.biostats.ai/reference/ship.md) with
   `upgrade = FALSE`. Selected packages still install or upgrade to the
   latest compatible version, but their already-installed dependencies
   are left alone unless a version requirement forces a change. This
   removes the main cause of multi-minute single-package shipments.
 - Custom Dispatch now scans each library at most once per Ship click and
   passes the scans to
-  [`ship()`](https://lennon-li.github.io/courieR/reference/ship.md)
+  [`ship()`](https://courier.biostats.ai/reference/ship.md)
   (`source_pkgs`/`target_pkgs`), instead of re-scanning both libraries
   for every batch.
 
 ### Bug fixes
 
-- [`manifest()`](https://lennon-li.github.io/courieR/reference/manifest.md)
-  no longer leaks the parent R session’s library/home environment into
-  the target R subprocess. Previously `processx` inherited `R_LIBS_USER`
+- [`manifest()`](https://courier.biostats.ai/reference/manifest.md) no
+  longer leaks the parent R session’s library/home environment into the
+  target R subprocess. Previously `processx` inherited `R_LIBS_USER`
   (and `R_HOME`) from the R running courieR, so every probed
   installation reported the parent’s library — making distinct R
   versions appear to share one library and compare as 100% identical.
@@ -166,7 +204,7 @@ CRAN release: 2026-06-14
   beside the comparison, spanning its full height.
 - Transfer mode options shortened (Online reinstall / Offline copy /
   Preserve version) with a live description of the selected mode.
-- [`find_routes()`](https://lennon-li.github.io/courieR/reference/find_routes.md)
+- [`find_routes()`](https://courier.biostats.ai/reference/find_routes.md)
   is called once per scan and shared across modules instead of being
   re-run by each, reducing startup/detection time.
 
@@ -174,9 +212,9 @@ CRAN release: 2026-06-14
 
 ### New features
 
-- [`ship()`](https://lennon-li.github.io/courieR/reference/ship.md) and
-  [`migrate()`](https://lennon-li.github.io/courieR/reference/migrate.md)
-  gain a `mode` argument:
+- [`ship()`](https://courier.biostats.ai/reference/ship.md) and
+  [`migrate()`](https://courier.biostats.ai/reference/migrate.md) gain a
+  `mode` argument:
   - `"online"` (default) — reinstall packages via pak from
     CRAN/GitHub/Bioconductor.
   - `"offline"` — copy package directories by file; packages with no
@@ -187,28 +225,26 @@ CRAN release: 2026-06-14
 - `migrate(from, to)` — one-call CLI migration. Pass version strings
   (`"4.5.2"`, `"4.6.0"`) or full Rscript paths; courieR resolves the
   installations and runs
-  [`ship()`](https://lennon-li.github.io/courieR/reference/ship.md)
+  [`ship()`](https://courier.biostats.ai/reference/ship.md)
   automatically.
-- [`hub()`](https://lennon-li.github.io/courieR/reference/open_hub.md) —
-  short alias for
-  [`open_hub()`](https://lennon-li.github.io/courieR/reference/open_hub.md).
-  Run
-  [`hub()`](https://lennon-li.github.io/courieR/reference/open_hub.md)
-  to launch the dashboard with less typing.
-- [`library(courieR)`](https://lennon-li.github.io/courieR/) now prints
-  the version number and a reminder to run
-  [`hub()`](https://lennon-li.github.io/courieR/reference/open_hub.md)
-  or see
-  [`?ship`](https://lennon-li.github.io/courieR/reference/ship.md).
-- [`ship()`](https://lennon-li.github.io/courieR/reference/ship.md)
-  gains a `log_callback` argument for real-time progress messages from
-  the pak subprocess, including a notice when first-time metadata
-  loading may take 1–2 minutes.
+- [`hub()`](https://courier.biostats.ai/reference/open_hub.md) — short
+  alias for
+  [`open_hub()`](https://courier.biostats.ai/reference/open_hub.md). Run
+  [`hub()`](https://courier.biostats.ai/reference/open_hub.md) to launch
+  the dashboard with less typing.
+- [`library(courieR)`](https://courier.biostats.ai/) now prints the
+  version number and a reminder to run
+  [`hub()`](https://courier.biostats.ai/reference/open_hub.md) or see
+  [`?ship`](https://courier.biostats.ai/reference/ship.md).
+- [`ship()`](https://courier.biostats.ai/reference/ship.md) gains a
+  `log_callback` argument for real-time progress messages from the pak
+  subprocess, including a notice when first-time metadata loading may
+  take 1–2 minutes.
 
 ### Bug fixes
 
-- [`manifest()`](https://lennon-li.github.io/courieR/reference/manifest.md)
-  now reliably excludes base and recommended packages on Windows. The
+- [`manifest()`](https://courier.biostats.ai/reference/manifest.md) now
+  reliably excludes base and recommended packages on Windows. The
   previous path comparison was case-sensitive and could let packages
   like `translations` slip through into a sync plan, causing a pak
   error. The filter now uses case-insensitive path comparison and a
@@ -217,7 +253,7 @@ CRAN release: 2026-06-14
 
 ### Performance & UX
 
-- [`find_routes()`](https://lennon-li.github.io/courieR/reference/find_routes.md)
+- [`find_routes()`](https://courier.biostats.ai/reference/find_routes.md)
   per-candidate subprocess timeout reduced from 5 s to 3 s, shortening
   detection time when multiple R versions are installed.
 - Sync dashboard: replaced the floating `withProgress()` modal with an
@@ -245,29 +281,29 @@ CRAN release: 2026-05-30
 
 - CRAN readiness: hardened documentation, CRAN-safe examples, and CI
   workflow.
-- [`ship()`](https://lennon-li.github.io/courieR/reference/ship.md)
-  gains a `@section Safety:` block documenting subprocess and library
-  write behavior.
-- [`manifest()`](https://lennon-li.github.io/courieR/reference/manifest.md)
-  now uses [`deparse()`](https://rdrr.io/r/base/deparse.html) for
-  library path quoting, fixing edge cases with special characters.
-- [`manifest()`](https://lennon-li.github.io/courieR/reference/manifest.md)
-  CSV fallback parsing now handles multi-line CSV output correctly.
+- [`ship()`](https://courier.biostats.ai/reference/ship.md) gains a
+  `@section Safety:` block documenting subprocess and library write
+  behavior.
+- [`manifest()`](https://courier.biostats.ai/reference/manifest.md) now
+  uses [`deparse()`](https://rdrr.io/r/base/deparse.html) for library
+  path quoting, fixing edge cases with special characters.
+- [`manifest()`](https://courier.biostats.ai/reference/manifest.md) CSV
+  fallback parsing now handles multi-line CSV output correctly.
 - Added `cran-comments.md` and `.github/workflows/R-CMD-check.yaml`.
 - DESCRIPTION title simplified; version bumped.
 
 ## courieR 0.1.0
 
 - Initial release.
-- [`find_routes()`](https://lennon-li.github.io/courieR/reference/find_routes.md)
+- [`find_routes()`](https://courier.biostats.ai/reference/find_routes.md)
   detects R installations on Windows, macOS, and Linux, including
   user-local installs.
-- [`manifest()`](https://lennon-li.github.io/courieR/reference/manifest.md)
+- [`manifest()`](https://courier.biostats.ai/reference/manifest.md)
   scans installed packages from any R installation via subprocess.
-- [`inventory()`](https://lennon-li.github.io/courieR/reference/inventory.md)
+- [`inventory()`](https://courier.biostats.ai/reference/inventory.md)
   compares two package libraries and reports missing, outdated, and
   newer packages.
-- [`ship()`](https://lennon-li.github.io/courieR/reference/ship.md)
-  migrates packages from one R installation to another using pak.
-- [`open_hub()`](https://lennon-li.github.io/courieR/reference/open_hub.md)
+- [`ship()`](https://courier.biostats.ai/reference/ship.md) migrates
+  packages from one R installation to another using pak.
+- [`open_hub()`](https://courier.biostats.ai/reference/open_hub.md)
   launches a Shiny dashboard for point-and-click migration.

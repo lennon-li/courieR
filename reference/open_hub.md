@@ -16,7 +16,11 @@ hub(project_path = NULL, port = NULL, launch.browser = TRUE)
 
 - project_path:
 
-  Reserved; currently unused.
+  Optional path to a project directory. When supplied, the Tools tab
+  shows its dependency inventory and an opt-in Sonatype Guide
+  vulnerability lookup. See
+  [`take_inventory()`](https://courier.biostats.ai/reference/take_inventory.md)
+  for scan setup and the data sent.
 
 - port:
 

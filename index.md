@@ -33,15 +33,14 @@ Bulk Dispatch: select source/target, compare, ship
 |----|----|
 | 🔍 **Auto-detect** | Finds R installs from the registry, Homebrew, rig, conda — no paths to configure |
 | 📦 **pak-powered** | Resolves CRAN, GitHub, and Bioconductor packages from source metadata |
-| 🖥 **Dashboard + CLI** | [`hub()`](https://lennon-li.github.io/courieR/reference/open_hub.md) for point-and-click, [`ship()`](https://lennon-li.github.io/courieR/reference/ship.md) for scripting — same engine |
+| 🖥 **Dashboard + CLI** | [`hub()`](https://courier.biostats.ai/reference/open_hub.md) for point-and-click, [`ship()`](https://courier.biostats.ai/reference/ship.md) for scripting — same engine |
 
 Works on **Windows · macOS · Linux**. No packages required on the source
 R installation.
 
 ## Learn more
 
-- [Get
-  Started](https://lennon-li.github.io/courieR/articles/get-started.md)
-  — full walkthrough with screenshots
-- [Reference](https://lennon-li.github.io/courieR/reference/index.md) —
-  all functions
+- [Get Started](https://courier.biostats.ai/articles/get-started.md) —
+  full walkthrough with screenshots
+- [Reference](https://courier.biostats.ai/reference/index.md) — all
+  functions

@@ -70,14 +70,14 @@ The E2E test:
 3.  Switches to **Custom Dispatch**, searches for a test package
     (`broman`), selects offline mode, ships it
 4.  Verifies independently (via
-    [`manifest()`](https://lennon-li.github.io/courieR/reference/manifest.md)
-    in a clean subprocess) that the package was installed into the
-    target library with a valid layout and is loadable from target R
+    [`manifest()`](https://courier.biostats.ai/reference/manifest.md) in
+    a clean subprocess) that the package was installed into the target
+    library with a valid layout and is loadable from target R
 
 ### 3. Manual Shiny UI checklist
 
-Run [`hub()`](https://lennon-li.github.io/courieR/reference/open_hub.md)
-and work through the checklist below. The E2E test covers the same paths
+Run [`hub()`](https://courier.biostats.ai/reference/open_hub.md) and
+work through the checklist below. The E2E test covers the same paths
 automatically, but manual testing catches visual regressions and UX
 issues that browser automation misses.
 
@@ -171,7 +171,7 @@ run
 ### Windows notes
 
 - Probe timeouts were the trigger for raising
-  [`find_routes()`](https://lennon-li.github.io/courieR/reference/find_routes.md)
+  [`find_routes()`](https://courier.biostats.ai/reference/find_routes.md)
   timeout from 3 s to 30 s. Cold-started R on OneDrive-synced drives
   regularly exceeded 3 s, causing installations to flicker in and out
   between scans.
@@ -209,7 +209,7 @@ user code.
 1.  **`/var` → `/private/var` symlink.**
     [`withr::local_tempdir()`](https://withr.r-lib.org/reference/with_tempfile.html)
     returns paths under `/var/folders/...`, but
-    [`find_routes()`](https://lennon-li.github.io/courieR/reference/find_routes.md)
+    [`find_routes()`](https://courier.biostats.ai/reference/find_routes.md)
     normalises paths via
     [`fs::path_real()`](https://fs.r-lib.org/reference/path_math.html),
     resolving them to `/private/var/folders/...`. The test
@@ -291,7 +291,7 @@ hub()
 ```
 
 Work through the manual checklist above. Pay particular attention to
-[`find_routes()`](https://lennon-li.github.io/courieR/reference/find_routes.md)
+[`find_routes()`](https://courier.biostats.ai/reference/find_routes.md)
 detecting Homebrew and framework R separately — macOS has the most
 detection sources of any platform.
 
