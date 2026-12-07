@@ -1,7 +1,7 @@
 Package: courieR
 Type: Package
 Title: Migrate Installed R Packages Between R Versions
-Version: 0.3.1
+Version: 0.3.2
 Authors@R:
     c(person("Lennon", "Li", , "yeli@biostats.ai", role = c("aut", "cre"),
              comment = c(ORCID = "0000-0001-6338-7474")),
@@ -20,12 +20,11 @@ Description: Detects all R installations on the current machine and migrates
     version using 'pak'. Includes a Shiny dashboard (open_hub()) for interactive
     source-to-target migration.
 License: MIT + file LICENSE
-URL: https://lennon-li.github.io/courieR/, https://github.com/lennon-li/courieR
+URL: https://courier.biostats.ai/, https://github.com/lennon-li/courieR
 BugReports: https://github.com/lennon-li/courieR/issues
 Language: en-US
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 8.0.0
 Config/testthat/edition: 3
 Imports:
     processx (>= 3.8.0),
@@ -42,6 +41,8 @@ Imports:
     bsicons (>= 0.1.2),
     DT (>= 0.31)
 Suggests:
+    curl (>= 5.0.0),
+    oysteR (>= 0.1.4),
     stringr (>= 1.5.0),
     testthat (>= 3.0.0),
     withr (>= 3.0.0),
@@ -52,3 +53,4 @@ Suggests:
     shinytest2 (>= 0.3.0),
     chromote (>= 0.1.0)
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.1

@@ -16,15 +16,18 @@ dispatch(
 \arguments{
 \item{project_path}{Path to the project}
 
-\item{expr}{Expression to run (as a quoted expression or function)}
+\item{expr}{R code as text, a quoted expression, or a zero-argument function.}
 
 \item{phase}{Character: "baseline" or "post_migration"}
 
 \item{label}{Character: "document", "test", or "check"}
 
-\item{rscript_path}{Optional path to Rscript}
+\item{rscript_path}{Optional path to the Rscript executable. By default the
+job uses the running R installation. A supplied executable runs with
+\code{--vanilla} and its own library paths.}
 
-\item{timeout_sec}{Timeout in seconds}
+\item{timeout_sec}{Maximum elapsed seconds for the job. Use \code{Inf} to
+disable the timeout.}
 }
 \value{
 A list with process info
@@ -36,7 +39,7 @@ Run an R command in the background and log output
 \donttest{
   tmp <- tempdir()
   job <- dispatch(tmp, "message('hello')", "baseline", "document")
-  Sys.sleep(1)
-  job$process$is_alive()
+  job$process$wait()
+  job$process$get_result()
 }
 }

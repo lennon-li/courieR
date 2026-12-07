@@ -1,3 +1,33 @@
+# courieR (development version)
+
+* `dispatch()` now runs the requested Rscript and stops jobs that reach their
+  elapsed timeout. Background jobs retain their existing process handle and
+  log files.
+* Dashboard issue reports reuse the session's discovery results. The Tools
+  pane and error reports distinguish a failed discovery from an empty one.
+
+* Added an optional Sonatype Guide vulnerability lookup to
+  `take_inventory(scan_risk = TRUE)`. It sends confirmed public CRAN
+  coordinates and reports the highest valid CVSS score and lookup outcome.
+* Added a Project dependencies panel to Tools when the dashboard opens
+  with `open_hub(project_path)` or `hub(project_path)`.
+
+# courieR 0.3.2
+
+* Fixed `manifest()` failing on large library listings when its subprocess
+  output exceeded the regex engine's match limit. The parser now reads JSON
+  and CSV between literal marker lines.
+* Fixed target-library detection when startup output precedes the library
+  path. R probes now handle case-insensitive library environment variables
+  on Windows. Version matching accepts partial major/minor strings.
+* Fixed Custom Dispatch shipping the wrong package after filtering or
+  sorting. Fixed the Shiny error-report dialog and ensured shipping errors
+  clear progress and invalidate cached library scans.
+* Improved validation and diagnostics for migration, inventory, shipment
+  inspection, log parsing, and depot operations.
+* Updated the package documentation URL, refreshed the package help page,
+  and added a CI check for generated documentation.
+
 # courieR 0.3.1
 
 ## Bug fixes

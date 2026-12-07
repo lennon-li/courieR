@@ -2,14 +2,14 @@ mod_error_reporter_ui <- function(id) {
   tagList()
 }
 
-mod_error_reporter_server <- function(id, error_rv) {
+mod_error_reporter_server <- function(id, error_rv, routes_cache) {
   moduleServer(id, function(input, output, session) {
 
     observeEvent(error_rv(), {
       err <- error_rv()
       if (is.null(err)) return()
 
-      issue_url <- courieR:::.build_issue_url(err$message, err$context)
+      issue_url <- courieR:::.build_issue_url(err$message, err$context, routes_cache())
 
       showModal(modalDialog(
         title = tagList(
@@ -24,7 +24,7 @@ mod_error_reporter_server <- function(id, error_rv) {
           else NULL,
           tags$p(
             class = "text-muted small mt-2 mb-0",
-            "Clicking “Send Report” opens a pre-filled GitHub issue in your browser.",
+            "Clicking \u201cSend Report\u201d opens a pre-filled GitHub issue in your browser.",
             " Your R version, OS, and the error above are included. Nothing is sent automatically."
           )
         ),
@@ -49,7 +49,7 @@ mod_error_reporter_server <- function(id, error_rv) {
       url <- session$userData$pending_issue_url
       removeModal()
       if (!is.null(url) && nzchar(url)) {
-        # window.open is more reliable than an <a href> target="_blank" — it
+        # window.open is more reliable than an <a href> target="_blank" -- it
         # fires immediately on the button click rather than depending on the
         # browser's popup policy for server-side href navigation.
         shinyjs::runjs(sprintf("window.open(%s, '_blank');",

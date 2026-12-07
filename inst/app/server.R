@@ -1,4 +1,6 @@
-server <- function(input, output, session) {
+server <- function(input, output, session, project_path = NULL) {
+  project_risk_server("project_risk", project_path)
+
   from_r_path      <- reactiveVal(NULL)
   to_r_path        <- reactiveVal(NULL)
   routes_cache     <- reactiveVal(NULL)
@@ -12,7 +14,7 @@ server <- function(input, output, session) {
   push_error <- function(message, context = NULL) {
     error_rv(list(message = message, context = context, ts = Sys.time()))
   }
-  mod_error_reporter_server("reporter", error_rv)
+  mod_error_reporter_server("reporter", error_rv, routes_cache)
 
   # One manifest scan per library per session, shared by every tab (Compare,
   # Custom Dispatch ship, previews). Library scans are the slowest operation

@@ -25,14 +25,15 @@ report_issue <- function(message = NULL, context = NULL) {
   invisible(url)
 }
 
-.build_issue_url <- function(message, context = NULL) {
+.build_issue_url <- function(message, context = NULL, routes = find_routes()) {
   pkg_ver  <- tryCatch(as.character(utils::packageVersion("courieR")), error = function(e) "unknown")
   r_ver    <- paste0(R.version$major, ".", R.version$minor)
   os_info  <- paste(Sys.info()[["sysname"]], Sys.info()[["release"]])
   platform <- R.version$platform
   n_routes <- tryCatch({
-    r <- find_routes()
-    sprintf("%d installation(s) detected", nrow(r))
+    if (is.null(routes)) "detection not run"
+    else if (isTRUE(attr(routes, "detection_failed"))) "detection failed"
+    else sprintf("%d installation(s) detected", nrow(routes))
   }, error = function(e) "detection not run")
 
   context_line <- if (!is.null(context) && nzchar(context))

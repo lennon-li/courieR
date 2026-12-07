@@ -69,6 +69,7 @@ ui <- bslib::page_navbar(
     "Tools",
     div(
       class = "advanced-pane advanced-tools",
+      project_risk_ui("project_risk"),
       bslib::card(
         bslib::card_header("Restock"),
         bslib::card_body(mod_sync_maintenance_ui("sync"))

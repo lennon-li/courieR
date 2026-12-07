@@ -10,7 +10,7 @@ mod_sync_ui <- function(id) {
      window.courierStartTimer=function(){
        var w=document.getElementById('nav-progress-wrap'); if(w) w.style.display='block';
        var sb=document.querySelector('.sync-sidebar'); if(sb) sb.classList.add('sync-busy');
-       var st=document.getElementById('nav-progress-step'); if(st && !st.textContent) st.textContent='Working…';
+       var st=document.getElementById('nav-progress-step'); if(st && !st.textContent) st.textContent='Working\u2026';
        var b=document.getElementById('nav-progress-bar'); if(b && (!b.style.width || b.style.width==='0%')) b.style.width='100%';
        if(!window.__courierTimer){
          window.__courierTimerStart=Date.now();
@@ -189,7 +189,7 @@ mod_sync_server <- function(id,
     }
 
     # Short, human-distinguishable form of a library path: its last two path
-    # components (e.g. ".../x86_64-pc-linux-gnu-library/4.5" -> "…-library/4.5").
+    # components (e.g. ".../x86_64-pc-linux-gnu-library/4.5" -> "...-library/4.5").
     lib_short <- function(library) {
       if (is.null(library) || length(library) == 0 || is.na(library) || !nzchar(library)) {
         return(NA_character_)
@@ -209,9 +209,9 @@ mod_sync_server <- function(id,
       } else {
         basename(dirname(dirname(path)))
       }
-      base <- paste0("R ", version, "  —  ", loc)
+      base <- paste0("R ", version, "  \u2014  ", loc)
       ls <- lib_short(library)
-      if (!is.na(ls)) paste0(base, "  ·  lib: ", ls) else base
+      if (!is.na(ls)) paste0(base, "  \u00b7  lib: ", ls) else base
     }
 
     # Build a named choices vector (label -> rscript_path) for a routes frame,
@@ -352,7 +352,7 @@ mod_sync_server <- function(id,
       }
 
       for (i in seq_len(nrow(results))) {
-        line <- sprintf("  - %s: %s — %s", results$package[[i]], results$status[[i]], results$message[[i]])
+        line <- sprintf("  - %s: %s \u2014 %s", results$package[[i]], results$status[[i]], results$message[[i]])
         if (identical(results$status[[i]], "error")) {
           add_sync_log_error(line)
         } else {
@@ -478,14 +478,14 @@ mod_sync_server <- function(id,
       comp[]
     }
 
-    # Packages to push source → target: those missing from, or older in, the
-    # target. (Packages only in / newer in the target are never touched — the
+    # Packages to push source -> target: those missing from, or older in, the
+    # target. (Packages only in / newer in the target are never touched -- the
     # transfer is one-directional.)
     packages_for_direction <- function(comp) {
       comp[["package"]][comp[["status"]] %in% c("missing-from-target", "newer-in-source")]
     }
 
-    # Build the single source → target ship() batch from a comparison.
+    # Build the single source -> target ship() batch from a comparison.
     build_batches <- function(comp, source_path, target_path) {
       pkgs <- packages_for_direction(comp)
       if (length(pkgs) == 0) return(list())
@@ -504,9 +504,9 @@ mod_sync_server <- function(id,
     # Classify the packages of one batch into cost tiers, mirroring ship()'s
     # logic, to produce the pre-ship "invoice". Returns a one-row list of counts
     # and an estimated number of seconds.
-    #   copy   — pure-R or local: copied directly (no download, no compile)
-    #   binary — compiled CRAN package: reinstalled from a pre-built binary
-    #   source — compiled Bioconductor/GitHub: must compile from source (slow)
+    #   copy   -- pure-R or local: copied directly (no download, no compile)
+    #   binary -- compiled CRAN package: reinstalled from a pre-built binary
+    #   source -- compiled Bioconductor/GitHub: must compile from source (slow)
     # Mirrors ship()'s routing: online mode reinstalls every repository-
     # resolvable package via pak; only local/unknown-source packages are
     # copied. Time comes from per-machine calibrated rates (estimate.R) -
@@ -538,7 +538,7 @@ mod_sync_server <- function(id,
       )
     }
 
-    # Aggregate the invoice across the source → target batch of a pending plan.
+    # Aggregate the invoice across the source -> target batch of a pending plan.
     build_invoice <- function(plan, mode) {
       batches <- list(list(packages = plan$packages, source_path = plan$source_path))
       tot <- list(copy = 0L, binary = 0L, source = 0L)
@@ -566,7 +566,7 @@ mod_sync_server <- function(id,
       tags$div(
         class = "ship-plan-summary",
         tags$span(class = "ship-plan-summary-lead", "This will "),
-        paste(parts, collapse = " · ")
+        paste(parts, collapse = " \u00b7 ")
       )
     }
 
@@ -620,17 +620,17 @@ mod_sync_server <- function(id,
     }
 
     # Transparency: dump every detected installation to the log as
-    # version · executable · library, and call out any installs that share a
-    # library (same package store — they cannot meaningfully ship to each other).
+    # version / executable / library, and call out any installs that share a
+    # library (same package store -- they cannot meaningfully ship to each other).
     log_detection_summary <- function(r) {
       if (is.null(r) || nrow(r) == 0) return(invisible(NULL))
       has_lib <- "library" %in% names(r)
-      add_sync_log("Detected installations (version · executable · library):")
+      add_sync_log("Detected installations (version \u00b7 executable \u00b7 library):")
       for (i in seq_len(nrow(r))) {
         cur     <- if (isTRUE(r$is_current[[i]])) "  [current]" else ""
         lib     <- if (has_lib) r$library[[i]] else NA_character_
         lib_txt <- if (is.null(lib) || is.na(lib) || !nzchar(lib)) "unknown" else lib
-        add_sync_log(sprintf("  - R %s%s  ·  %s  ·  %s",
+        add_sync_log(sprintf("  - R %s%s  \u00b7  %s  \u00b7  %s",
                              r$version[[i]], cur, r$rscript_path[[i]], lib_txt))
       }
       if (has_lib) {
@@ -639,7 +639,7 @@ mod_sync_server <- function(id,
         for (d in unique(libs[ok][duplicated(libs[ok])])) {
           shared <- r$version[ok & libs == d]
           add_sync_log(sprintf(
-            "  note: R %s share one library (%s) — same packages; cannot ship to each other.",
+            "  note: R %s share one library (%s) \u2014 same packages; cannot ship to each other.",
             paste(shared, collapse = ", "), d))
         }
       }
@@ -662,8 +662,8 @@ mod_sync_server <- function(id,
         current_tgt <- isolate(input$install_target)
 
         # Routes are sorted newest-first. Default source to the OLDEST install
-        # and target to the newest — the common "carry packages up to my newest
-        # R" case — so a valid same-or-newer target is always preselected (the
+        # and target to the newest -- the common "carry packages up to my newest
+        # R" case -- so a valid same-or-newer target is always preselected (the
         # target-filter observer then keeps install_target constrained to the source).
         selected_src <- if (!is.null(current_src) && nzchar(current_src) && current_src %in% r$rscript_path) {
           current_src
@@ -686,12 +686,13 @@ mod_sync_server <- function(id,
     load_routes <- function() {
       detecting(TRUE)
       detection_status(NULL)
-      clear_manifests()  # fresh detection → drop any cached library scans
+      clear_manifests()  # fresh detection -> drop any cached library scans
       add_sync_log("Scanning for R installations...")
       tryCatch({
         r <- sort_routes(courieR::find_routes())
         apply_routes(r)
       }, error = function(e) {
+        routes_data(structure(data.frame(), detection_failed = TRUE))
         detection_status("Detection failed. See error details below.")
         add_sync_log("Detection failed: ", e$message)
         showNotification(paste("Route scan failed:", e$message), type = "error")
@@ -707,7 +708,7 @@ mod_sync_server <- function(id,
           class = "sync-detecting-sidebar",
           role = "status",
           tags$div(class = "sync-detecting-pulse"),
-          tags$div(class = "sync-detecting-text", "Scanning for R installations…")
+          tags$div(class = "sync-detecting-text", "Scanning for R installations\u2026")
         ))
       }
       NULL
@@ -781,10 +782,10 @@ mod_sync_server <- function(id,
         }),
         if (length(shared_libs) > 0)
           tags$div(class = "sidebar-installs-warn",
-            "⚠ Some installs share a library (same packages) and can't ship to each other."),
+            "\u26a0 Some installs share a library (same packages) and can't ship to each other."),
         if (nrow(routes) < 2)
           tags$div(class = "sidebar-installs-warn",
-            "Only one R installation found — shipping needs a second, different one.")
+            "Only one R installation found \u2014 shipping needs a second, different one.")
       )
     })
 
@@ -804,7 +805,7 @@ mod_sync_server <- function(id,
           class = paste("sync-summary-chip", if (is_active) "chip-active" else "", css_extra),
           `data-status` = status,
           onclick = sprintf("courierChipClick(this, '%s', '%s')", status, ns("filter_statuses")),
-          tags$strong(n), " × ", label
+          tags$strong(n), " \u00d7 ", label
         )
       }
 
@@ -816,7 +817,7 @@ mod_sync_server <- function(id,
       hint_ui <- if (any(comp[["status"]] != "same")) {
         tags$p(
           class = "depot-ship-hint",
-          "Cherry-pick packages → ",
+          "Cherry-pick packages \u2192 ",
           tags$a(
             href    = "#",
             onclick = "navigateToCustomDispatch(); return false;",
@@ -866,7 +867,7 @@ mod_sync_server <- function(id,
         NULL
       }
 
-      empty_text <- "Scanning installations… then click Compare. Activity appears here."
+      empty_text <- "Scanning installations\u2026 then click Compare. Activity appears here."
       tags$div(
         class = paste("sync-log", if (length(entries) == 0) "sync-log-empty" else ""),
         tags$div(
@@ -893,7 +894,7 @@ mod_sync_server <- function(id,
       )
     })
 
-    # No automatic detection on startup — the user clicks Detect (see observer
+    # No automatic detection on startup -- the user clicks Detect (see observer
     # below), which calls load_routes() and shares the result via routes_cache.
 
     observeEvent(input$install_source, {
@@ -939,19 +940,19 @@ mod_sync_server <- function(id,
       msg <- if (n_other <= 0L) {
         paste0("Only one R installation was detected, so there is no second ",
                "installation to ship into. Shipping needs a source and a ",
-               "different target. See “Installations found” above.")
+               "different target. See \u201cInstallations found\u201d above.")
       } else {
         sprintf(paste0("None of the other %d installation(s) is eligible: each ",
                        "is either an older R, or shares this source's package ",
                        "library (shipping there would change nothing). Packages ",
                        "only transfer to an equal-or-newer R with a different ",
-                       "library — compare the library paths under ",
-                       "“Installations found” above."), n_other)
+                       "library \u2014 compare the library paths under ",
+                       "\u201cInstallations found\u201d above."), n_other)
       }
       tags$div(class = "sync-target-hint", msg)
     })
 
-    # Direction is fixed source → target; expose the constant for shared modules.
+    # Direction is fixed source -> target; expose the constant for shared modules.
     observe({
       if (is.function(sync_direction_out)) sync_direction_out("source_to_target")
     })
@@ -983,7 +984,7 @@ mod_sync_server <- function(id,
     re_enable_compare <- function() re_enable_btn("compare")
 
     # Stop the client-side elapsed timer and hide the progress bar. Used on exit
-    # paths that don't go through set_sync_progress(active = FALSE) — e.g. early
+    # paths that don't go through set_sync_progress(active = FALSE) -- e.g. early
     # returns and Restock, whose buttons start the timer on click.
     stop_busy <- function() {
       shinyjs::runjs(
@@ -1001,11 +1002,11 @@ mod_sync_server <- function(id,
     transfer_modes <- list(
       online = list(
         label = "Online reinstall",
-        desc  = "Best when moving between different R versions. Only compiled packages are rebuilt for the target R via pak (latest compatible version, dependencies resolved). Pure-R packages and local/unknown packages are copied directly from the source — no download or compile, since they are not version-specific. Needs internet for the rebuilt packages."
+        desc  = "Best when moving between different R versions. Only compiled packages are rebuilt for the target R via pak (latest compatible version, dependencies resolved). Pure-R packages and local/unknown packages are copied directly from the source \u2014 no download or compile, since they are not version-specific. Needs internet for the rebuilt packages."
       ),
       offline = list(
         label = "Offline copy",
-        desc  = "Copy package files directly from the source library — fast, no internet, exact same versions. Safe only within the same R x.y series (copying compiled packages across R minor versions can break them)."
+        desc  = "Copy package files directly from the source library \u2014 fast, no internet, exact same versions. Safe only within the same R x.y series (copying compiled packages across R minor versions can break them)."
       ),
       preserve = list(
         label = "Preserve version",
@@ -1021,7 +1022,7 @@ mod_sync_server <- function(id,
       if (is.null(m)) "Packages are transferred using the selected mode." else m$desc
     }
 
-    # "Mode: <label> — <full explanation>" for the modals, which have room for
+    # "Mode: <label> -- <full explanation>" for the modals, which have room for
     # the complete description (the sidebar uses the compact "?" tooltip).
     mode_note_ui <- function(mode) {
       m <- transfer_modes[[mode %||% "online"]]
@@ -1034,7 +1035,7 @@ mod_sync_server <- function(id,
 
     # TRUE when both installations share the same R major.minor (e.g. both 4.5.x),
     # where binary packages are compatible and direct copying is safe. NA/unknown
-    # versions are treated as NOT compatible (conservative — online only).
+    # versions are treated as NOT compatible (conservative -- online only).
     same_abi_series <- function(va, vb) {
       if (is.na(va) || is.na(vb) || !nzchar(va) || !nzchar(vb)) return(FALSE)
       pa <- tryCatch(package_version(va), error = function(e) NULL)
@@ -1060,7 +1061,7 @@ mod_sync_server <- function(id,
         vapply(avail, function(m) transfer_modes[[m]]$label, character(1))
       )
       current <- isolate(input$transfer_mode) %||% "online"
-      # Default to Offline when copy is available — it is far faster than an
+      # Default to Offline when copy is available -- it is far faster than an
       # online reinstall. Keep an explicit copy-mode pick the user already made.
       sel <- if (current %in% avail && current != "online") {
         current
@@ -1084,7 +1085,7 @@ mod_sync_server <- function(id,
       )
     })
 
-    # Auto-scan on startup — defer 50 ms so the detecting animation renders before blocking.
+    # Auto-scan on startup -- defer 50 ms so the detecting animation renders before blocking.
     observeEvent(TRUE, {
       set_sync_progress(0, "Detecting R installations", active = TRUE)
       shinyjs::delay(50, {
@@ -1115,8 +1116,8 @@ mod_sync_server <- function(id,
       if (is.function(comparison_out))  comparison_out(NULL)
       if (is.function(actionable_out))  actionable_out(0L)
       selected_statuses(NULL)
-      add_sync_log("─────── Compare ───────")
-      add_sync_log("Starting comparison…")
+      add_sync_log("\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Compare \u2500\u2500\u2500\u2500\u2500\u2500\u2500")
+      add_sync_log("Starting comparison\u2026")
       set_sync_progress(0, "Comparing installations", active = TRUE)
 
       tryCatch({
@@ -1152,7 +1153,7 @@ mod_sync_server <- function(id,
         # minimum (usually just the target).
         changed <- req$changed_paths %||% c(src_path, tgt_path)
         for (p in changed) invalidate_manifest(p)
-        add_sync_log("─────── Refresh ───────")
+        add_sync_log("\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Refresh \u2500\u2500\u2500\u2500\u2500\u2500\u2500")
         add_sync_log("Custom Dispatch completed; refreshing all comparison tables.")
         set_sync_progress(0, "Refreshing tables after Custom Dispatch", active = TRUE)
 
@@ -1318,13 +1319,13 @@ mod_sync_server <- function(id,
           ),
           action_summary_ui(inv$copy, inv$binary, inv$source),
           div(class = "modal-ship-mode", mode_note_ui(input$transfer_mode)),
-          # ── Invoice: itemised cost estimate ──
+          # -- Invoice: itemised cost estimate --
           div(
             class = "invoice-card",
             div(class = "invoice-head", "Estimate"),
-            line("to be copied",   inv$copy,   "invoice-copy",   "local / private — no online source"),
-            line("to be installed", inv$binary, "invoice-binary", "CRAN — pre-built binary via pak"),
-            line("to be compiled",  inv$source, "invoice-source", "Bioconductor / GitHub — slow"),
+            line("to be copied",   inv$copy,   "invoice-copy",   "local / private \u2014 no online source"),
+            line("to be installed", inv$binary, "invoice-binary", "CRAN \u2014 pre-built binary via pak"),
+            line("to be compiled",  inv$source, "invoice-source", "Bioconductor / GitHub \u2014 slow"),
             div(
               class = "invoice-total",
               tags$span("Estimated time"),
@@ -1383,7 +1384,7 @@ mod_sync_server <- function(id,
 
     preview_rows <- reactiveVal(NULL)
 
-    # Preview: classify what a sync would do and show it in a popup — no install,
+    # Preview: classify what a sync would do and show it in a popup -- no install,
     # nothing written to the log.
     observeEvent(input$preview_btn, {
       comp <- sync_comparison()
@@ -1393,7 +1394,7 @@ mod_sync_server <- function(id,
       }
       batches <- build_batches(comp, input$install_source, input$install_target)
       if (length(batches) == 0) {
-        showNotification("Nothing to ship — the target already matches the source.", type = "message")
+        showNotification("Nothing to ship \u2014 the target already matches the source.", type = "message")
         return()
       }
 
@@ -1439,9 +1440,9 @@ mod_sync_server <- function(id,
           div(
             class = "invoice-card",
             div(class = "invoice-head", "Estimate"),
-            line("to be copied",   n_copy,   "invoice-copy",   "local / private — no online source"),
-            line("to be installed", n_binary, "invoice-binary", "CRAN — pre-built binary via pak"),
-            line("to be compiled",  n_source, "invoice-source", "Bioconductor / GitHub — slow"),
+            line("to be copied",   n_copy,   "invoice-copy",   "local / private \u2014 no online source"),
+            line("to be installed", n_binary, "invoice-binary", "CRAN \u2014 pre-built binary via pak"),
+            line("to be compiled",  n_source, "invoice-source", "Bioconductor / GitHub \u2014 slow"),
             div(class = "invoice-total",
                 tags$span("Estimated time"),
                 tags$span(class = "invoice-total-val", est$text))
@@ -1494,13 +1495,13 @@ mod_sync_server <- function(id,
 
       # Lock Compare/Ship for the duration of the (potentially long) ship; both
       # are re-enabled at the end of this observer. The buttons were never
-      # disabled on click — cancelling the modal leaves them usable.
+      # disabled on click -- cancelling the modal leaves them usable.
       disable_btn("compare")
       disable_btn("sync_btn")
 
-      add_sync_log("─────── Ship ───────")
+      add_sync_log("\u2500\u2500\u2500\u2500\u2500\u2500\u2500 Ship \u2500\u2500\u2500\u2500\u2500\u2500\u2500")
       add_sync_log("Preparing sync plan.")
-      add_sync_log("Tip: real-time output is shown in the R console — monitor there, then return here for the summary.")
+      add_sync_log("Tip: real-time output is shown in the R console \u2014 monitor there, then return here for the summary.")
       add_sync_log("Base and recommended R packages are skipped; only user-installed packages are compared/synced.")
       add_sync_log("Current comparison before sync: ", comparison_counts_text(comparison_data()), ".")
 
@@ -1511,10 +1512,10 @@ mod_sync_server <- function(id,
       bulk_ship_log_cb <- make_ship_log_cb(
         add_sync_log, hero_js,
         labels = list(
-          copying    = "Copying %s (%s/%s)…",
+          copying    = "Copying %s (%s/%s)\u2026",
           delivered  = "%s delivered",
-          installing = "Installing via pak — live output in R console…",
-          pak_done   = "pak finished; verifying target library…"
+          installing = "Installing via pak \u2014 live output in R console\u2026",
+          pak_done   = "pak finished; verifying target library\u2026"
         )
       )
 
@@ -1560,7 +1561,7 @@ mod_sync_server <- function(id,
           )
           set_sync_progress(progress_start + (i - 1L) * batch_progress, detail, active = TRUE)
           add_sync_log(sprintf(
-            "Shipping %d package(s): %s → %s.",
+            "Shipping %d package(s): %s \u2192 %s.",
             length(batch$packages),
             route_display(batch$source_path),
             route_display(batch$target_path)
@@ -1650,7 +1651,7 @@ mod_sync_server <- function(id,
             if (n_skipped   > 0) sprintf("%d skipped",   n_skipped)
           )
           add_sync_log(sprintf(
-            "Summary: %s  ·  %.1fs",
+            "Summary: %s  \u00b7  %.1fs",
             if (length(parts) > 0) paste(parts, collapse = ", ") else "no changes",
             elapsed
           ))
@@ -1713,7 +1714,7 @@ mod_sync_server <- function(id,
     # Per-package outcomes are summarized in the log; the comparison table is
     # refreshed after each shipment instead of carrying a stale Result column.
 
-    # ── Restock ───────────────────────────────────────────────────────────
+    # -- Restock -----------------------------------------------------------
     restock_pending <- reactiveVal(NULL)
 
     do_restock <- function(path_fn, label) {
@@ -1753,11 +1754,11 @@ mod_sync_server <- function(id,
         )
         preview <- paste(head(non_cran$package, 8), collapse = ", ")
         if (nrow(non_cran) > 8)
-          preview <- paste0(preview, sprintf(", … +%d more", nrow(non_cran) - 8))
+          preview <- paste0(preview, sprintf(", \u2026 +%d more", nrow(non_cran) - 8))
         tags$div(
           class = "update-modal-warning",
           tags$p(tags$strong(sprintf(
-            "%d package(s) will be skipped — not from CRAN:", nrow(non_cran)
+            "%d package(s) will be skipped \u2014 not from CRAN:", nrow(non_cran)
           ))),
           tags$ul(class = "update-modal-warning-list", src_items),
           tags$p(class = "update-modal-warning-pkgs", preview),

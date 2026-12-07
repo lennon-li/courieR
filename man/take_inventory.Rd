@@ -4,19 +4,50 @@
 \alias{take_inventory}
 \title{Scan project dependencies}
 \usage{
-take_inventory(project_path)
+take_inventory(project_path, scan_risk = FALSE)
 }
 \arguments{
-\item{project_path}{Path to the project}
+\item{project_path}{Path to the project.}
+
+\item{scan_risk}{Set to \code{TRUE} to send public CRAN package names and exact
+versions to Sonatype Guide for a vulnerability lookup. Defaults to
+\code{FALSE}, which keeps inventory local.}
 }
 \value{
-A data.table
+A data.table of discovered dependencies. With \code{scan_risk = TRUE},
+the result also contains the version considered for the lookup and its
+source, the package URL (\code{purl}) when generated, the lookup outcome and
+detail, the advisory count, the highest valid CVSS score, and a severity
+flag for scores of 7 or above.
 }
 \description{
-Scan project dependencies
+Reads dependencies from \code{DESCRIPTION} and \code{renv.lock}. Installed versions
+come from the current R session's libraries.
+}
+\details{
+The optional lookup requires the curl package and a Sonatype Guide personal
+access token in the \code{GUIDE_PAT} environment variable. \code{GUIDE_EMAIL} is
+optional. Configure credentials in the R process environment.
+The lookup uses oysteR's public PURL generator when available and supports
+the same CRAN PURL format without it.
+
+The lookup uses the locked version if there is a lockfile entry. Otherwise
+it uses the installed version. Only versions with evidence of public CRAN
+origin are sent. Dependencies with unknown or private origins remain in
+the inventory.
+
+Outcomes distinguish unavailable scans, unknown or skipped packages,
+failed lookups, advisories found, and no advisories returned. An empty
+advisory list can also indicate that Sonatype did not match the version.
+Scores of 9 or above are critical, 7 to below 9 are high, 4 to below 7 are
+medium, positive scores below 4 are low, and 0 has severity \code{"none"}.
+Severity and the flag are missing when there is no valid score.
 }
 \examples{
 \donttest{
   take_inventory(tempdir())
 }
+}
+\seealso{
+\code{\link[=open_hub]{open_hub()}} for the interactive project workflow.
 }

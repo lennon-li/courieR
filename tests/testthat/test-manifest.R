@@ -49,3 +49,51 @@ test_that("manifest excludes known base packages (translations, base, utils)", {
   found <- intersect(res$package, base_pkg_names)
   expect_length(found, 0L)
 })
+
+test_that("manifest reads a large subprocess listing without regex extraction", {
+  withr::local_options(list(PCRE_use_JIT = FALSE))
+  payload <- jsonlite::toJSON(
+    data.frame(package = sprintf("package%05d", seq_len(8000L)),
+               version = "1.0.0", libpath = strrep("library/", 120L)),
+    auto_unbox = TRUE
+  )
+  stdout <- paste("startup noise", "__COURIERS_MANIFEST_START__", payload,
+                  "__COURIERS_MANIFEST_END__", "trailing noise", sep = "\r\n")
+  local_mocked_bindings(run = function(...) {
+    list(stdout = stdout, stderr = "", status = 0L, timeout = FALSE)
+  }, .package = "processx")
+
+  result <- manifest(lib_path = tempdir(), format = "data.frame")
+  expect_equal(nrow(result), 8000L)
+  expect_identical(result$package[c(1L, 8000L)], c("package00001", "package08000"))
+  expect_identical(result$libpath[8000L], strrep("library/", 120L))
+})
+
+test_that("manifest reads CSV fallback and rejects incomplete marker pairs", {
+  stdout <- paste("startup noise", "__COURIERS_MANIFEST_START__", "CSV_START",
+                  '"package","version"', '"mypkg","1.0.0"', "CSV_END",
+                  "__COURIERS_MANIFEST_END__", "trailing noise", sep = "\r\n")
+  local_mocked_bindings(run = function(...) {
+    list(stdout = stdout, stderr = "", status = 0L, timeout = FALSE)
+  }, .package = "processx")
+
+  expect_identical(manifest(lib_path = tempdir())$package, "mypkg")
+  stdout <- sub("CSV_END", "incomplete", stdout, fixed = TRUE)
+  expect_error(manifest(lib_path = tempdir()), class = "courieR_subprocess_error")
+  stdout <- sub("__COURIERS_MANIFEST_END__", "no closing marker", stdout, fixed = TRUE)
+  expect_error(manifest(lib_path = tempdir()), class = "courieR_subprocess_error")
+})
+
+test_that("manifest separates marker lines from a wrapper banner", {
+  skip_on_os("windows")
+  lib <- withr::local_tempdir()
+  wrapper <- tempfile("rscript-wrapper-", tmpdir = lib)
+  rscript <- shQuote(file.path(R.home("bin"), "Rscript"))
+  writeLines(
+    c("#!/bin/sh", "printf '%s' 'startup noise'", paste0("exec ", rscript, ' "$@"')),
+    wrapper
+  )
+  Sys.chmod(wrapper, "0755")
+
+  expect_equal(nrow(manifest(rscript_path = wrapper, lib_path = lib)), 0L)
+})

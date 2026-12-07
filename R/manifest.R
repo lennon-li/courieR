@@ -75,7 +75,7 @@ suppressPackageStartupMessages({
     stringsAsFactors = FALSE
   )
   if (nrow(pkgs) == 0) {
-    cat("__COURIERS_MANIFEST_START__\n[]\n__COURIERS_MANIFEST_END__\n")
+    cat("\n__COURIERS_MANIFEST_START__\n[]\n__COURIERS_MANIFEST_END__\n")
     q("no", status = 0)
   }
   base_lib      <- tolower(normalizePath(.Library, winslash = "/", mustWork = FALSE))
@@ -89,7 +89,7 @@ suppressPackageStartupMessages({
              pkgs$Package %in% base_pkg_list
   pkgs <- pkgs[!is_base, , drop = FALSE]
   if (nrow(pkgs) == 0) {
-    cat("__COURIERS_MANIFEST_START__\n[]\n__COURIERS_MANIFEST_END__\n")
+    cat("\n__COURIERS_MANIFEST_START__\n[]\n__COURIERS_MANIFEST_END__\n")
     q("no", status = 0)
   }
   pkgs$source <- ifelse(!is.na(pkgs$Repository) & grepl("CRAN", pkgs$Repository), "CRAN",
@@ -101,7 +101,7 @@ suppressPackageStartupMessages({
   keep_cols <- intersect(c("package", "version", "priority", "repository", "remotetype", "remoteusername", "remoterepo", "libpath", "source"), names(pkgs))
   pkgs <- pkgs[, keep_cols, drop = FALSE]
 
-  cat("__COURIERS_MANIFEST_START__\n")
+  cat("\n__COURIERS_MANIFEST_START__\n")
   if (requireNamespace("jsonlite", quietly = TRUE)) {
     cat(jsonlite::toJSON(pkgs, auto_unbox = TRUE, na = "null"))
   } else {
@@ -144,13 +144,10 @@ suppressPackageStartupMessages({
     cli::cli_abort("Subprocess exited with status {res$status}", class = "courieR_subprocess_error")
   }
 
-  raw_stdout <- res$stdout
-
-  inner <- sub(
-    "(?s).*__COURIERS_MANIFEST_START__\r?\n(.*?)\r?\n__COURIERS_MANIFEST_END__.*",
-    "\\1", raw_stdout, perl = TRUE
+  inner <- manifest_payload(
+    res$stdout, "__COURIERS_MANIFEST_START__", "__COURIERS_MANIFEST_END__"
   )
-  if (identical(inner, raw_stdout)) {
+  if (is.null(inner)) {
     cli::cli_abort(
       "Manifest subprocess output did not contain expected sentinels. stderr: {res$stderr}",
       class = "courieR_subprocess_error"
@@ -159,9 +156,11 @@ suppressPackageStartupMessages({
   out_text <- trimws(inner)
 
   parsed <- NULL
-  if (grepl("^CSV_START", out_text)) {
-    csv_str <- sub("(?s).*?CSV_START\r?\n(.*?)\r?\nCSV_END.*", "\\1", out_text, perl = TRUE)
-    csv_str <- gsub("\r\n", "\n", csv_str, fixed = TRUE)
+  if (startsWith(out_text, "CSV_START\n")) {
+    csv_str <- manifest_payload(out_text, "CSV_START", "CSV_END")
+    if (is.null(csv_str)) {
+      cli::cli_abort("Incomplete manifest CSV output", class = "courieR_subprocess_error")
+    }
     csv_str <- gsub("\r", "\n", csv_str, fixed = TRUE)
     parsed <- read.csv(text = csv_str, stringsAsFactors = FALSE)
   } else {
@@ -188,4 +187,17 @@ suppressPackageStartupMessages({
   }
 
   return(dt)
+}
+
+# Match complete marker lines without running a regex over the payload.
+manifest_payload <- function(output, start_marker, end_marker) {
+  lines <- strsplit(gsub("\r\n", "\n", output, fixed = TRUE), "\n", fixed = TRUE)[[1L]]
+  start <- match(start_marker, lines)
+  if (is.na(start)) return(NULL)
+
+  end <- which(lines == end_marker)
+  end <- end[end > start]
+  if (!length(end)) return(NULL)
+  if (end[1L] == start + 1L) return("")
+  paste(lines[seq.int(start + 1L, end[1L] - 1L)], collapse = "\n")
 }

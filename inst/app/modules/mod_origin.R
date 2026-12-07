@@ -57,13 +57,12 @@ mod_origin_server <- function(id,
              else if (grepl("Program Files", path, ignore.case = TRUE)) "Program Files"
              else if (grepl("Documents", path, ignore.case = TRUE)) "Documents"
              else basename(dirname(dirname(path)))
-      base <- paste0("R ", ver, "  —  ", loc)
+      base <- paste0("R ", ver, "  \u2014  ", loc)
       ls <- lib_short(library)
-      if (!is.na(ls)) paste0(base, "  ·  lib: ", ls) else base
+      if (!is.na(ls)) paste0(base, "  \u00b7  lib: ", ls) else base
     }
 
-    # Detection is driven from the Sync tab's Detect button, which populates the
-    # shared routes_cache. Pick up its result whenever it changes.
+    # Bulk Dispatch populates the shared cache during session startup.
     if (!is.null(routes_cache)) {
       observeEvent(routes_cache(), {
         routes_rv(routes_cache())
@@ -76,7 +75,7 @@ mod_origin_server <- function(id,
       div(
         class = "sync-detecting-msg",
         tags$span(class = "sync-detecting-spinner", ""),
-        "Detecting R installations…"
+        "Detecting R installations\u2026"
       )
     })
 
@@ -99,7 +98,10 @@ mod_origin_server <- function(id,
       routes <- routes_rv()
       if (detecting()) return(NULL)
       if (is.null(routes)) {
-        return(tags$p(class = "update-no-selection", "Switch to Dispatch and run Compare to detect installations."))
+        return(tags$p(class = "update-no-selection", "Waiting for R installation discovery\u2026"))
+      }
+      if (isTRUE(attr(routes, "detection_failed"))) {
+        return(tags$p(class = "update-no-selection", "R installation discovery failed."))
       }
       if (nrow(routes) == 0) {
         return(tags$p(class = "update-no-selection", "No depots detected."))
@@ -138,7 +140,7 @@ mod_origin_server <- function(id,
       div(
         class = "sync-detecting-msg",
         tags$span(class = "sync-detecting-spinner", ""),
-        "Loading package list…"
+        "Loading package list\u2026"
       )
     })
 
@@ -204,7 +206,7 @@ mod_origin_server <- function(id,
                         selected = routes$rscript_path[[1]])
     }, ignoreNULL = TRUE)
 
-    # ── Browse → Ship bridge ──────────────────────────────────────────────
+    # -- Browse -> Ship bridge ----------------------------------------------
     browse_to_ship_pkg <- reactiveVal(NULL)
 
     output$browse_to_ship_btn <- renderUI({
@@ -232,8 +234,8 @@ mod_origin_server <- function(id,
       shinyjs::runjs("navigateToCustomDispatch();")
     })
 
-    # ── Ship sub-module ───────────────────────────────────────────────────
-    # Rich label ("R 4.5.0 — AppData · lib: win-library/4.5") for a detected
+    # -- Ship sub-module ---------------------------------------------------
+    # Rich label ("R 4.5.0 -- AppData / lib: win-library/4.5") for a detected
     # installation, so the ship header can show the library location too.
     route_label <- function(path) {
       routes <- routes_rv()

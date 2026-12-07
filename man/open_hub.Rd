@@ -10,7 +10,10 @@ open_hub(project_path = NULL, port = NULL, launch.browser = TRUE)
 hub(project_path = NULL, port = NULL, launch.browser = TRUE)
 }
 \arguments{
-\item{project_path}{Reserved; currently unused.}
+\item{project_path}{Optional path to a project directory. When supplied,
+the Tools tab shows its dependency inventory and an opt-in Sonatype
+Guide vulnerability lookup. See \code{\link[=take_inventory]{take_inventory()}} for scan setup and
+the data sent.}
 
 \item{port}{Port to run the Shiny app on. \code{NULL} picks a random available port.}
 

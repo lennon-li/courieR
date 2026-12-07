@@ -81,3 +81,80 @@ test_that("refresh_request refreshes the comparison and reuses cached scans", {
   expect_equal(sum(scan_calls == src), 1L)
   expect_equal(sum(scan_calls == tgt), 2L)
 })
+
+test_that("startup discovery supplies Tools and is reused through Compare and refresh", {
+  app <- testthat::test_path("..", "..", "inst", "app")
+  if (!file.exists(file.path(app, "server.R"))) {
+    app <- system.file("app", package = "courieR")
+  }
+  server <- shiny::shinyAppDir(app)$serverFuncSource()
+
+  discovery_calls <- 0L
+  probe_failed <- FALSE
+  routes <- data.frame(
+    version = c("4.6.0", "4.5.0"),
+    rscript_path = c("/new/Rscript", "/old/Rscript"),
+    library = c("/new/library", "/old/library"),
+    is_current = c(TRUE, FALSE)
+  )
+  local_mocked_bindings(
+    find_routes = function() {
+      discovery_calls <<- discovery_calls + 1L
+      if (probe_failed) stop("Fixture probe failed")
+      routes
+    },
+    manifest = function(rscript_path, ...) {
+      data.table::data.table(
+        package = "fixture", version = "1.0", source = "CRAN",
+        priority = NA_character_, libpath = file.path(dirname(rscript_path), "library")
+      )
+    },
+    .package = "courieR"
+  )
+  local_mocked_bindings(delay = function(ms, expr) force(expr), .package = "shinyjs")
+
+  shiny::testServer(server, {
+    session$flushReact()
+    expect_identical(discovery_calls, 1L)
+    expect_equal(routes_cache(), routes)
+    expect_match(output[["env-pkg_controls"]]$html, "/new/Rscript", fixed = TRUE)
+
+    session$setInputs(
+      `sync-install_source` = "/old/Rscript", `sync-install_target` = "/new/Rscript",
+      `sync-compare` = 1L
+    )
+    expect_identical(comparison_rv()$package, "fixture")
+    expect_identical(discovery_calls, 1L)
+
+    refresh_request(list(
+      source_path = "/old/Rscript", target_path = "/new/Rscript",
+      changed_paths = "/new/Rscript"
+    ))
+    session$flushReact()
+    expect_identical(comparison_rv()$package, "fixture")
+    expect_match(output[["env-pkg_controls"]]$html, "/old/Rscript", fixed = TRUE)
+    expect_identical(discovery_calls, 1L)
+  })
+
+  routes <- routes[FALSE, ]
+  shiny::testServer(server, {
+    session$flushReact()
+    expect_identical(discovery_calls, 2L)
+    expect_match(output[["env-pkg_controls"]]$html, "No depots detected.", fixed = TRUE)
+    error_rv(list(message = "Fixture report"))
+    session$flushReact()
+    expect_match(utils::URLdecode(session$userData$pending_issue_url),
+                 "| Routes | 0 installation(s) detected |", fixed = TRUE)
+    expect_identical(discovery_calls, 2L)
+  })
+
+  probe_failed <- TRUE
+  shiny::testServer(server, {
+    session$flushReact()
+    expect_identical(discovery_calls, 3L)
+    expect_identical(error_rv()$message, "Fixture probe failed")
+    expect_match(output[["env-pkg_controls"]]$html, "R installation discovery failed.", fixed = TRUE)
+    expect_match(utils::URLdecode(session$userData$pending_issue_url),
+                 "| Routes | detection failed |", fixed = TRUE)
+  })
+})

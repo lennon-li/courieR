@@ -2,12 +2,12 @@
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/lennon-li/courieR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/lennon-li/courieR/actions/workflows/R-CMD-check.yaml)
-[![pkgdown](https://github.com/lennon-li/courieR/actions/workflows/pkgdown.yaml/badge.svg)](https://lennon-li.github.io/courieR/)
+[![pkgdown](https://github.com/lennon-li/courieR/actions/workflows/pkgdown.yaml/badge.svg)](https://courier.biostats.ai/)
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 ![AI-implemented](https://img.shields.io/badge/AI--implemented-Claude%20Code-7C3AED)
 <!-- badges: end -->
 
-**[📖 Documentation →](https://lennon-li.github.io/courieR/)**
+**[📖 Documentation →](https://courier.biostats.ai/)**
 
 courieR syncs installed R packages between R versions on the same machine — migrate from old to new, or selectively copy packages from a source installation into a target installation. No manual reinstalling, no lost libraries.
 
@@ -69,6 +69,7 @@ R 4.4.1  ──▶  compare()  ──▶  missing / outdated packages found
 | `find_routes()` | Detect all R installations on the system |
 | `manifest()` | List packages installed in an R version |
 | `inventory()` | Compare two package libraries |
+| `take_inventory()` | List project dependencies and optionally check them for known vulnerabilities |
 | `ship()` | Full-control migration (custom paths, callbacks) |
 
 ## Dashboard
@@ -80,7 +81,7 @@ library(courieR)
 hub()
 ```
 
-The dashboard contains five flat tabs: **Bulk Dispatch**, **Browse**, **Custom Dispatch**, **Manifest**, and **Maintenance**.
+The dashboard has three tabs **Bulk Dispatch**, **Custom Dispatch**, and **Tools**.
 
 ### Bulk Dispatch
 
@@ -110,7 +111,34 @@ The **Custom Dispatch** tab lets you cherry-pick individual packages instead of 
 4. Check the packages you want to ship, choose **Install online** or **Ship as-is**, and press **Ship N selected**.
 5. The log pane and hero panel track custom progress in real time.
 
-The remaining tabs cover narrower workflows: **Browse** inspects any single detected installation's package list, **Manifest** reports full inventory, and **Maintenance** restocks an installation from CRAN.
+### Tools
+
+**Tools** includes browsing another installation's packages, reporting full
+library inventory, and restocking R's recommended packages.
+
+Supply a project directory to add **Project dependencies** to Tools.
+
+```r
+hub("/path/to/project")
+```
+
+The panel reads the project's `DESCRIPTION` and `renv.lock` locally. To
+check for advisories, confirm sharing of public CRAN package names and exact
+versions, then click **Scan dependency risk**. The same opt-in is available
+from R.
+
+```r
+take_inventory("/path/to/project")
+take_inventory("/path/to/project", scan_risk = TRUE)
+```
+
+The lookup requires the optional `curl` package and a
+[Sonatype Guide personal access token](https://help.sonatype.com/en/using-guide-personal-access-tokens-with-oss-index-api-integrations.html)
+set in the R process environment as `GUIDE_PAT`. `GUIDE_EMAIL` is optional.
+The lookup checks exact locked versions with public CRAN provenance or, for
+unlocked dependencies, verified installed versions from the active R session's
+libraries. Results preserve dependencies that could not be checked. Sonatype
+may return no advisories when a version is unmatched.
 
 ## CLI Usage
 
