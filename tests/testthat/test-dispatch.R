@@ -51,30 +51,61 @@ test_that("dispatch stops a job at its elapsed timeout", {
   }
 })
 
-test_that("the dispatch handle can stop a selected Rscript's process tree", {
+test_that("the dispatch handle stops a selected Rscript and its R child", {
   skip_on_os("windows")
   project <- withr::local_tempdir()
-  pid_path <- file.path(project, "child.pid")
+  pid_paths <- file.path(project, c("selected.pid", "child.pid"))
+  # macOS can block processx from inspecting the environment of system
+  # binaries such as /bin/sleep. Exercise an actual nested R job instead.
+  writeLines(c(
+    "writeLines(as.character(Sys.getpid()), 'child.pid.tmp')",
+    "stopifnot(file.rename('child.pid.tmp', 'child.pid'))",
+    "Sys.sleep(30)"
+  ), file.path(project, "child.R"))
   job <- dispatch(
     project,
     quote({
-      system2("sh", c("-c", shQuote("echo $$ > child.pid; exec sleep 30")),
-              wait = FALSE)
+      system2(file.path(R.home("bin"), "Rscript"),
+              c("--vanilla", "child.R"), wait = FALSE)
+      writeLines(as.character(Sys.getpid()), "selected.pid.tmp")
+      stopifnot(file.rename("selected.pid.tmp", "selected.pid"))
       Sys.sleep(30)
     }),
     "baseline", "tree", rscript_path = file.path(R.home("bin"), "Rscript")
   )
-  withr::defer(if (job$process$is_alive()) job$process$kill_tree())
+  handles <- list()
+  running <- function(handle) {
+    tryCatch(
+      ps::ps_is_running(handle) &&
+        !ps::ps_status(handle) %in% c("zombie", "dead"),
+      no_such_process = function(e) FALSE,
+      zombie_process = function(e) FALSE
+    )
+  }
+  withr::defer({
+    if (job$process$is_alive()) job$process$kill_tree()
+    for (handle in handles) try(ps::ps_kill(handle), silent = TRUE)
+  })
+
   deadline <- proc.time()[["elapsed"]] + 10
-  while (!isTRUE(file.size(pid_path) > 0) && proc.time()[["elapsed"]] < deadline) {
+  while (!all(file.exists(pid_paths)) && proc.time()[["elapsed"]] < deadline) {
     Sys.sleep(0.02)
   }
-  expect_true(isTRUE(file.size(pid_path) > 0))
-  pid <- scan(pid_path, what = integer(), quiet = TRUE)
-  killed <- unname(job$process$kill_tree())
-  if (length(pid) == 1L && !pid %in% killed) tools::pskill(pid)
-  expect_length(pid, 1L)
-  expect_true(pid %in% killed)
-  job$process$wait(10000L)
+  if (!all(file.exists(pid_paths))) stop("The nested R job did not start.")
+  handles <- lapply(pid_paths, function(path) {
+    ps::ps_handle(as.integer(readLines(path, n = 1L)))
+  })
+  expect_true(all(vapply(handles, running, logical(1))))
+
+  job$process$kill_tree()
+  job$process$wait(5000L)
+  deadline <- proc.time()[["elapsed"]] + 2
+  while (any(vapply(handles, running, logical(1))) &&
+         proc.time()[["elapsed"]] < deadline) {
+    Sys.sleep(0.02)
+  }
+  # Check actual liveness before the deferred fallback cleanup runs.
   expect_false(job$process$is_alive())
+  expect_false(running(handles[[1L]]))
+  expect_false(running(handles[[2L]]))
 })
