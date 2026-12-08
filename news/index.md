@@ -21,6 +21,8 @@
 
 ## courieR 0.3.2
 
+CRAN release: 2026-12-07
+
 - Fixed
   [`manifest()`](https://courier.biostats.ai/reference/manifest.md)
   failing on large library listings when its subprocess output exceeded
